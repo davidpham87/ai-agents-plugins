@@ -15,6 +15,13 @@ Follow functional programming paradigms inspired by Rich Hickey:
   `for` loops. Global Babashka deps (`metosin/malli`,
   `org.clojure/test.check`, `org.clojure/spec.alpha`) are available via
   `~/.babashka/bb.edn` (`BABASHKA_CLASSPATH`) and local `bb.edn`.
+- Idiomatic concise Clojure scripting: keep Clojure/Babashka scripts lean
+  and less verbose by composing threading macros (`->`, `->>`, `some->`,
+  `some->>`, `cond->`, `as->`) with `clojure.core` functions (`map`,
+  `filter`, `keep`, `remove`, `reduce`, `group-by`, `frequencies`, `update`,
+  `assoc-in`, `merge`, `juxt`, `comp`, `partial`, `fnil`) instead of verbose
+  loops, temporary bindings, or bespoke helpers (without violating Section 5
+  anti-golfing rules).
 - Polymorphism via data: favor multimethods and protocols over class
   inheritance.
 - Schema à la carte: specify schemas flexibly where needed (e.g., Malli or
