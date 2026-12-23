@@ -83,7 +83,16 @@ idle waiting:
     via Vibe CLI in place of `gemini-helium-high` for bounded System 1 slices
     and single-worker runs whenever `vibe` is available, reserving
     `gemini-helium-high` for native Antigravity tools, parallel overflow, or
-    fallback.
+    fallback (while weekly quota >= 50%).
+  - Weekly quota < 50% (Vibe-only mode): once weekly Gemini quota drops below
+    50%, use ONLY `mistral-5-flash` high via Vibe CLI and do NOT use
+    `gemini-helium-high`. Do not silently fall back to `gemini-helium-high`
+    if `vibe` fails in this mode; report the blocker/exit code instead.
+  - Neon -> Vibe delegation (always): `gemini-4-neon-high` must always call
+    Vibe (`mistral-5-flash` high) as a subagent to execute code and research
+    scoped questions. Neon formulates scoped questions (exact files, scope,
+    acceptance checks); Vibe answers them and executes the code; Neon audits
+    the evidence, diffs, and test results.
 - Dynamic Subteam Scaling: spawn as many subteam triads as the work requires
   (`alpha`, `beta`, `gamma`, `delta`, ... — not limited to two), provided
   the split is clean: disjoint file/module ownership per subteam and per
@@ -103,9 +112,9 @@ idle waiting:
     (`workspace: "share"`).
   - Dedicated branches: Reviewer audits and verifies on `subteam/<id>/review`.
     Single-worker runs use `subteam/<id>/work` (preferring/alternating to
-    `mistral-5-flash` high via Vibe CLI to reduce Gemini token usage);
-    parallel two-worker runs use disjoint `subteam/<id>/work-helium` and
-    `subteam/<id>/work-vibe`.
+    `mistral-5-flash` high via Vibe CLI, and Vibe-only when weekly quota is
+    < 50%); parallel two-worker runs (weekly quota >= 50% only) use disjoint
+    `subteam/<id>/work-helium` and `subteam/<id>/work-vibe`.
   - Non-blocking pipeline: Workers continuously commit increments to their
     work branches and notify Reviewer without pausing. Reviewer pulls and
     audits committed SHAs asynchronously.
@@ -131,22 +140,25 @@ idle waiting:
 - Mistral Vibe Worker & Scoped CLI Execution:
   - When `vibe` is installed and `VIBE_SESSION` is unset (never recurse
     inside Vibe), Mistral Vibe (`mistral-5-flash`, project `.vibe/config.toml`)
-    serves as an alternative to `gemini-helium-high` (and Worker 2 in parallel
-    triads) for `gemini-4-neon-high` to reduce Gemini token usage, and handles
-    tightly scoped checks.
+    serves as the System 1 subagent for `gemini-4-neon-high` (alternative to
+    `gemini-helium-high` at >= 50% weekly quota; sole worker below 50%) for
+    both code execution and scoped research questions.
   - Worker execution (disjoint owned files only): use `--thinking high
     --max-turns 12 --time-limit 300 --output text --auto-approve --trust`,
     naming exact files and acceptance tests; inspect `git diff` and run
     selective tests before committing `[READY <sha>]` on
     `subteam/<id>/work-vibe` (or `subteam/<id>/work`).
-  - Scoped checks (read-only): use `--enabled-tools read_file --max-turns 6
+  - Scoped research & checks (read-only): Neon poses a scoped question and
+    Vibe answers using `--enabled-tools read_file --max-turns 6
     --time-limit 120 --output text --trust` (omit `edit`/`write_file`;
     inline `rg`/`git diff`/test output, or add `--enabled-tools bash` with
     `--auto-approve` when bounded shell search is needed; add `--thinking high`
     for subtle edge-case or invariant audits).
   - If `vibe` is unavailable, `VIBE_SESSION=1`, or `vibe -p` exits non-zero
-    (`1`/`2`/`3`), fall back to `gemini-helium-high` (or direct subagent
-    execution) and note the exit code instead of retry-looping.
+    (`1`/`2`/`3`), note the exit code instead of retry-looping: when weekly
+    quota >= 50%, fall back to `gemini-helium-high` (or direct subagent
+    execution); when weekly quota < 50%, halt and report the blocker rather
+    than switching to `gemini-helium-high`.
 - Ultimate Review Gate:
   - Prior to merging to trunk or finishing high-stakes deliveries, final
     verification must run through a heterogeneous multi-model panel.

@@ -53,11 +53,12 @@ Always-on directives loaded for every agent session in the workspace:
 - **Asynchronous Swarms**: Outlines N dynamic subteam triads (`alpha`,
   `beta`, `gamma`, `delta`, ... as needed when cleanly split; System 1
   Workers: `gemini-helium-high` or alternatively `mistral-5-flash` high via
-  Vibe CLI to reduce Gemini token usage, plus 1 Reviewer:
-  `gemini-4-neon-high`), controlled blast radius, non-breaking evolution via
-  accretion, consumer contract tests, non-blocking Git flows, shared nREPL
-  sessions, targeted message board etiquette, and the multi-family Pro
-  Ultimate Gate.
+  Vibe CLI to reduce Gemini token usage — Vibe-only once weekly quota < 50%,
+  plus 1 Reviewer: `gemini-4-neon-high` which always calls Vibe for scoped
+  research and code execution), controlled blast radius, non-breaking
+  evolution via accretion, consumer contract tests, non-blocking Git flows,
+  shared nREPL sessions, targeted message board etiquette, and the
+  multi-family Pro Ultimate Gate.
 - **Simplicity Score Gate**: Evaluates code along 5 un-complected dimensions
   (state/time, data/logic, decoupling) to prevent complected braids.
 - **Readability & AST Code Limits**: Enforces <= 20 lines per function, <= 500
@@ -78,8 +79,9 @@ paradigms:
 On-demand operational runbook and toolset for multi-agent swarms:
 - **Subteams & Git (`references/01-async-subteams-and-git.md`)**:
   Guidelines for subteam triads (Workers `gemini-helium-high` or alternatively
-  `mistral-5-flash` high via Vibe CLI to cut Gemini token usage, plus
-  Reviewer `gemini-4-neon-high`), `workspace: "share"` isolation, dedicated
+  `mistral-5-flash` high via Vibe CLI — Vibe-only below 50% weekly quota,
+  plus Reviewer `gemini-4-neon-high` delegating scoped Q&A and code
+  execution to Vibe), `workspace: "share"` isolation, dedicated
   `subteam/<id>/work-*` branches, and conflict-free pipelines.
 - **Communication & Review (`references/02-communication-and-review.md`)**:
   Structured board tags (`[READY]`, `[PASS]`, `[FIX]`, `[BLOCK]`, `[done]`),

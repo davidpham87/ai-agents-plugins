@@ -13,20 +13,22 @@ To optimize token efficiency, parallelism, and wall-clock latency, agents
 form 3-agent System 1 (fast) + System 2 (slow) subteam triads:
 - **Worker 1 / Executioner — System 1 / Fast** (`gemini-helium-high`):
   Native Antigravity subagent optimized for rapid generation, refactoring,
-  and test writing. Authors focused increments and atomic Git commits.
+  and test writing (used only while weekly Gemini quota >= 50%). Authors
+  focused increments and atomic Git commits.
 - **Worker 2 / Executioner — System 1 / Fast** (`mistral-5-flash` high):
   Mistral Vibe CLI worker (`vibe -p --thinking high`) acting as an
-  alternative to `gemini-helium-high` (or parallel peer worker) for the
-  `gemini-4-neon-high` reviewer to reduce Gemini token usage when `vibe` is
-  installed and `VIBE_SESSION` is unset.
+  alternative to `gemini-helium-high` — and the **sole** System 1 worker
+  once weekly Gemini quota < 50% — for the `gemini-4-neon-high` reviewer
+  when `vibe` is installed and `VIBE_SESSION` is unset.
 - **Reviewer / Auditor — System 2 / Slow** (`gemini-4-neon-high`):
   Optimized for deep architectural reasoning, edge-case detection, and
-  property verification. Audits committed SHAs from both workers without
-  interrupting authoring.
+  property verification. Always calls Vibe as a subagent to execute code or
+  research scoped questions (Neon asks; Vibe answers and executes), then
+  audits committed SHAs without interrupting authoring.
 
-This triad pairs two interchangeable low-latency workers with deliberate
-scrutiny, reducing Gemini token burn while preventing cognitive drift and
-costly synchronous bottlenecks.
+This triad pairs two interchangeable low-latency workers (Vibe-only below
+50% weekly quota) with deliberate scrutiny, reducing Gemini token burn
+while preventing cognitive drift and costly synchronous bottlenecks.
 
 ## 2. Git Share Topology (`workspace: "share"`)
 
@@ -48,9 +50,9 @@ store (`.git` database). This gives each agent:
 
 Each subteam adopts a standardized branch convention:
 - `subteam/<id>/work`: Branch for single-worker runs (prefer/alternate to
-  `mistral-5-flash` high via Vibe CLI to reduce Gemini token usage).
+  `mistral-5-flash` high via Vibe CLI; Vibe-only when weekly quota < 50%).
 - `subteam/<id>/work-helium`: Worker 1 (`gemini-helium-high`) branch when
-  both workers execute concurrently.
+  both workers execute concurrently (weekly quota >= 50% only).
 - `subteam/<id>/work-vibe`: Worker 2 (`mistral-5-flash` high via Vibe CLI)
   branch when both workers execute concurrently.
 - `subteam/<id>/review`: Branch where the Reviewer verifies or experiments.
@@ -61,17 +63,19 @@ Each subteam adopts a standardized branch convention:
 2. Implement an incremental unit of functionality or test coverage inside
    owned disjoint files. To reduce Gemini token usage, use Vibe CLI
    (`mistral-5-flash` high) alternatively to `gemini-helium-high` for
-   bounded slices or single-worker runs (when `vibe` is installed and
-   `VIBE_SESSION` is unset):
+   bounded slices or single-worker runs — and **exclusively** once weekly
+   Gemini quota < 50% — when `vibe` is installed and `VIBE_SESSION` is
+   unset:
    ```sh
    vibe -p "<task, exact owned files, acceptance check>" \
      --thinking high --max-turns 12 --time-limit 300 \
      --output text --auto-approve --trust
    ```
    Reserve `gemini-helium-high` for native Antigravity tools, parallel
-   overflow, or fallback. If `vibe` is unavailable, `VIBE_SESSION=1`, or
-   it exits non-zero (`1`/`2`/`3`), fall back to `gemini-helium-high`
-   (direct execution) and note the exit code instead of retry-looping.
+   overflow, or fallback only while weekly quota >= 50%. If `vibe` is
+   unavailable, `VIBE_SESSION=1`, or exits non-zero (`1`/`2`/`3`), note the
+   exit code instead of retry-looping: fall back to `gemini-helium-high`
+   only when weekly quota >= 50%; below 50%, stop and report the blocker.
 3. Inspect `git diff` and validate locally with selective tests and linters.
 4. Create an atomic Git commit:
    ```sh
@@ -92,15 +96,18 @@ Each subteam adopts a standardized branch convention:
    git diff <last-pass-sha> <sha>
    ```
 3. Run selective property checks or evaluate expressions over nREPL.
-4. For a fast scoped read-only second-pass check (when `VIBE_SESSION` is
-   unset), call Vibe CLI without write tools:
+4. Always delegate scoped research questions and code execution checks to
+   Vibe (when `vibe` is installed and `VIBE_SESSION` is unset). Neon asks
+   the scoped question; Vibe answers it read-only (no write tools):
    ```sh
-   vibe -p "<audit prompt + diff summary>" \
+   vibe -p "<scoped question + diff summary>" \
      --enabled-tools read_file \
      --max-turns 6 --time-limit 120 --output text --trust
    ```
-   (Use `--thinking high` for subtle edge-case or invariant audits; fall
-   back to direct review on non-zero exit.)
+   (Use `--thinking high` for subtle edge-case or invariant audits; for
+   code execution, pass owned files with `--auto-approve --trust`. Fall
+   back to direct review only when weekly quota >= 50% or report blocker
+   when weekly quota < 50%.)
 5. Validate plugin integrity when modifying plugins:
    ```sh
    agy plugin validate . --strict

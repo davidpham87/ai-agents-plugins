@@ -90,13 +90,16 @@ When reviewing an increment at `<sha>`, the Auditor evaluates:
    decoupling; flag complected code.
 7. **Plugin Integrity**: Running `agy plugin validate . --strict` must pass
    without errors.
-8. **Scoped Vibe Checks (`mistral-5-flash` high)**: When `vibe` is available
-   and `VIBE_SESSION` is unset, Reviewers may run a bounded read-only audit
-   (offloading Gemini token usage) with `vibe -p ... --enabled-tools read_file
-   --thinking high --max-turns 6 --time-limit 120 --output text --trust`
-   (never enabling `edit` or `write_file`; inline `rg`/`git diff` output as
-   needed). Treat Vibe output as advisory evidence and verify findings against
-   real diffs and tests.
+8. **Neon -> Vibe Delegation (`mistral-5-flash` high)**: When `vibe` is
+   available and `VIBE_SESSION` is unset, `gemini-4-neon-high` always calls
+   Vibe as its subagent to execute code and answer scoped research questions
+   (Neon asks; Vibe answers and executes). For read-only research/audits,
+   run `vibe -p ... --enabled-tools read_file --thinking high --max-turns 6
+   --time-limit 120 --output text --trust` (never enabling `edit` or
+   `write_file`; inline `rg`/`git diff` output as needed). Once weekly
+   Gemini quota < 50%, do NOT use `gemini-helium-high` (Vibe-only mode).
+   Treat Vibe output as advisory evidence and verify findings against real
+   diffs and tests.
 
 ## 4. The Ultimate Review Gate
 
