@@ -79,7 +79,17 @@ Activate this skill whenever:
   enforced during fast iteration; full-suite execution is reserved for gates.
 - The Reviewer audits each SHA asynchronously.
 
-### 4. Board Etiquette & Targeted Signaling
+### 4. Scoped Vibe CLI Delegation (`mistral-5-flash`)
+- When `vibe` is installed and `VIBE_SESSION` is unset, subagents offload
+  tightly scoped work and read-only checks to `vibe -p`:
+  - **Checks (read-only)**: `--enabled-tools read_file --max-turns 6
+    --time-limit 120 --output text --trust` (inline `rg`/`git diff` output).
+  - **Work (disjoint owned files)**: `--max-turns 12 --time-limit 300`
+    with `--output text --auto-approve --trust`, then verify `git diff` and
+    selective tests before committing.
+- Never recurse when `VIBE_SESSION=1`; fall back directly on exit `1`/`2`/`3`.
+
+### 5. Board Etiquette & Targeted Signaling
 - Direct `@mentions` only: wake only the intended recipient.
 - Standard protocol tags: `[READY <sha> nrepl:<port>]`, `[PASS <sha>]`,
   `[FIX <sha>]`, `[BLOCK <sha>]`, and `[done]`.

@@ -45,8 +45,14 @@ Each subteam adopts a standardized branch convention:
 
 ### Executioner Lifecycle
 1. Create and switch to `subteam/<id>/work` from the agreed baseline branch.
-2. Implement an incremental unit of functionality or test coverage.
-3. Validate locally with selective tests and linter checks.
+2. Implement an incremental unit of functionality or test coverage. For
+   tightly scoped edits inside owned disjoint files (when `VIBE_SESSION` is
+   unset), delegate to Vibe CLI (`mistral-5-flash` default):
+   ```sh
+   vibe -p "<task, exact owned files, acceptance check>" \
+     --max-turns 12 --time-limit 300 --output text --auto-approve --trust
+   ```
+3. Inspect `git diff` and validate locally with selective tests and linters.
 4. Create an atomic Git commit:
    ```sh
    git commit -m "feat(module): implement data transformation"
@@ -66,12 +72,21 @@ Each subteam adopts a standardized branch convention:
    git diff <last-pass-sha> <sha>
    ```
 3. Run selective property checks or evaluate expressions over nREPL.
-4. Validate plugin integrity:
+4. For a fast scoped read-only second-pass check (when `VIBE_SESSION` is
+   unset), call Vibe CLI without write tools:
+   ```sh
+   vibe -p "<audit prompt + diff summary>" \
+     --enabled-tools read_file \
+     --max-turns 6 --time-limit 120 --output text --trust
+   ```
+   (Use `--thinking high` only for subtle edge-case or invariant audits; fall
+   back to direct review on non-zero exit.)
+5. Validate plugin integrity when modifying plugins:
    ```sh
    agy plugin validate . --strict
    ```
-5. If valid, post `@<executioner> [PASS <sha>]`.
-6. If defects or style violations exist, post `@<executioner> [FIX <sha>]`
+6. If valid, post `@<executioner> [PASS <sha>]`.
+7. If defects or style violations exist, post `@<executioner> [FIX <sha>]`
    identifying exact file paths, line numbers, and required corrections.
 
 ## 4. Shared nREPL Async Workflow

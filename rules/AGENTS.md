@@ -105,6 +105,21 @@ idle waiting:
     Never use `@all` for status updates or routine audits.
   - Compact referencing: cite board message sequence numbers (`#<seq>`)
     instead of quoting message histories.
+- Scoped Vibe CLI Delegation:
+  - When `vibe` is installed and `VIBE_SESSION` is unset (never recurse
+    inside Vibe), swarm and teamwork subagents delegate tightly scoped checks
+    and bounded work to `vibe -p` (default model: `mistral-5-flash`, project
+    `.vibe/config.toml`).
+  - Scoped checks (read-only): use `--enabled-tools read_file --max-turns 6
+    --time-limit 120 --output text --trust` (omit `edit`/`write_file`;
+    inline `rg`/`git diff`/test output, or add `--enabled-tools bash` with
+    `--auto-approve` when bounded shell search is needed).
+  - Scoped work (disjoint owned files only): use `--max-turns 12
+    --time-limit 300 --output text --auto-approve --trust`, naming exact
+    files and acceptance tests; inspect `git diff` and run selective tests
+    before committing `[READY <sha>]`.
+  - On non-zero exit (`1`/`2`/`3`), fall back to direct subagent execution
+    and note the exit code instead of retry-looping.
 - Ultimate Review Gate:
   - Prior to merging to trunk or finishing high-stakes deliveries, final
     verification must run through a heterogeneous multi-model panel.
