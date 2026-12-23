@@ -26,6 +26,9 @@ swarm collaboration.
     ├── problem-solving/        # Polya, practical tactics, biases & debugging
     │   ├── SKILL.md            # Integrated solving, debugging & audit flow
     │   └── references/         # Steps, heuristics, biases, practical, debug
+    ├── mistral-vibe/           # Research & coding via Mistral Vibe CLI
+    │   ├── SKILL.md            # High-recall triggers and mode reference
+    │   └── scripts/            # Babashka runner and PBT/unit test suite
     └── example-skill/
         └── SKILL.md            # On-demand skill template
 ```
@@ -89,7 +92,24 @@ Guide to the Universe*):
   First principles, pre-mortems, bottlenecks, spikes, triage, `git bisect`,
   Wolf Fence probes, MRE/delta debugging, differential diagnosis, and 5 Whys.
 
-### 5. Lifecycle Hooks (`hooks.json` & `hooks/`)
+### 5. Mistral Vibe Skill (`skills/mistral-vibe/`)
+On-demand skill for delegating scoped research and bounded code execution to
+the Mistral Vibe CLI (`vibe -p`, defaulting to `mistral-5-flash`):
+- **High-Recall Triggers**: Covers research, audits, cross-file lookups,
+  invariant checks, second opinions, bounded edits/implementation/tests, and
+  token-saving delegation (paired with the always-on trigger in
+  `rules/AGENTS.md`).
+- **Babashka Runner (`scripts/vibe_run.clj`)**: Zero-dependency argv builder
+  with `VIBE_SESSION` recursion guard, verified `vibe 3.2.8` read-only modes
+  (`read`, `audit`, `search`, `web`, `web-search`) and write modes (`edit`,
+  `code`), `--owned-files` blast-radius guard, `--dry-run`, and temp
+  prompt-file handling for long inputs.
+- **Property-Based Tests (`scripts/vibe_run_test.clj`)**: `test.check`
+  invariants verifying read modes never enable write tools, `edit` never
+  enables `bash`, invalid `grep` is never enabled, and `--auto-approve` is
+  restricted to `search`, `edit`, and `code`.
+
+### 6. Lifecycle Hooks (`hooks.json` & `hooks/`)
 Automated Antigravity lifecycle hooks enforcing code limits:
 - **`PostToolUse`**: Validates file line limits and code readability after
   `write_file` or `edit_file`.

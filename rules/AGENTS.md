@@ -150,3 +150,13 @@ Activate the `problem-solving` skill for non-trivial debugging, design, and
 root-cause analysis: pair George Polya's 4-step heuristics (*How to Solve It*)
 with Dr. Steven Novella's cognitive bias and logical fallacy checks (*Skeptics'
 Guide to the Universe*) to prevent premature conclusions.
+
+## 7. Mistral Vibe CLI Delegation
+
+Activate the `mistral-vibe` skill whenever running scoped codebase, docs,
+diff, log, invariant, or web research, cross-file lookups, second-opinion
+audits, or bounded code editing, implementation, refactoring, and selective
+test runs in disjoint owned files—whenever `vibe` is installed and
+`VIBE_SESSION` is unset—to delegate work to the Mistral Vibe CLI (`vibe -p`,
+defaulting to `mistral-5-flash`). Verify cited evidence, `git diff`, and
+selective tests before committing or acting on the output.
