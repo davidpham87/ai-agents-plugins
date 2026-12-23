@@ -9,14 +9,20 @@ swarm collaboration.
 ```text
 .
 ├── plugin.json                 # Plugin manifest (required)
-├── bb.edn                      # Babashka deps (malli, test.check, spec.alpha)
+├── bb.edn                      # Babashka deps (malli, honeysql, test.check)
 ├── hooks.json                  # Antigravity lifecycle hooks configuration
 ├── hooks/
 │   ├── check_code_limits.py    # AST & LSP code limit enforcement hook
 │   └── test_check_code_limits_pbt.py # Hypothesis property-based tests
+├── agents/
+│   └── bb-web-ds-tools.md      # Specialist agent profile for dstools/VFS
 ├── rules/
 │   └── AGENTS.md               # Always-on directives & harness rules
 └── skills/
+    ├── bb-web-ds-tools/        # davidpham87/bb-web-ds-tools CLI & library
+    │   ├── SKILL.md            # Quick start, architecture, and caveats
+    │   ├── scripts/            # Babashka health-check script
+    │   └── references/         # Verified CLI, library API, VFS, & LLM tools
     ├── functional-coder/       # Rich Hickey & functional programming skill
     │   └── SKILL.md            # Pure functions, data, multimethods, PBT
     ├── async-swarm-teamwork/   # Asynchronous multi-agent swarm runbook
@@ -26,9 +32,15 @@ swarm collaboration.
     ├── problem-solving/        # Polya, practical tactics, biases & debugging
     │   ├── SKILL.md            # Integrated solving, debugging & audit flow
     │   └── references/         # Steps, heuristics, biases, practical, debug
+<<<<<<< HEAD
     ├── mistral-vibe/           # Research & coding via Mistral Vibe CLI
     │   ├── SKILL.md            # High-recall triggers and mode reference
     │   └── scripts/            # Babashka runner and PBT/unit test suite
+=======
+    ├── gemini-notebook/        # Gemini Notebook MCP & REST UploadSource CLI
+    │   ├── SKILL.md            # Setup, limits, and command reference
+    │   └── scripts/            # Babashka CLI, REST upload, and PBT tests
+>>>>>>> main
     └── example-skill/
         └── SKILL.md            # On-demand skill template
 ```
@@ -44,10 +56,15 @@ Always-on directives loaded for every agent session in the workspace:
 - **Property-Based Testing & Selective Execution**: Mandates generative
   testing via `hypothesis` (Python) and `malli`/`test.check` (Clojure), with
   selective test runs during rapid inner-loop iteration.
-- **Asynchronous Swarms**: Outlines paired subteam couples (Executioner +
-  Reviewer), controlled blast radius, non-breaking evolution via accretion,
-  consumer contract tests, non-blocking Git flows, shared nREPL sessions,
-  targeted message board etiquette, and the multi-family Pro Ultimate Gate.
+- **Asynchronous Swarms**: Outlines N dynamic subteam triads (`alpha`,
+  `beta`, `gamma`, `delta`, ... as needed when cleanly split; System 1
+  Workers: `gemini-helium-high` or alternatively `mistral-5-flash` high via
+  Vibe CLI to reduce Gemini token usage — Vibe-only once weekly quota < 50%,
+  plus 1 Reviewer: `gemini-4-neon-high` which always calls Vibe for scoped
+  research and code execution), controlled blast radius, non-breaking
+  evolution via accretion, consumer contract tests, non-blocking Git flows,
+  shared nREPL sessions, targeted message board etiquette, and the
+  multi-family Pro Ultimate Gate.
 - **Simplicity Score Gate**: Evaluates code along 5 un-complected dimensions
   (state/time, data/logic, decoupling) to prevent complected braids.
 - **Readability & AST Code Limits**: Enforces <= 20 lines per function, <= 500
@@ -67,9 +84,11 @@ paradigms:
 ### 3. Async Swarm Teamwork Skill (`skills/async-swarm-teamwork/`)
 On-demand operational runbook and toolset for multi-agent swarms:
 - **Subteams & Git (`references/01-async-subteams-and-git.md`)**:
-  Guidelines for Executioner (`gemini-4-hydrogen-medium`) and Reviewer
-  (`gemini-4-carbon-medium`) couples, `workspace: "share"` isolation,
-  dedicated `subteam/<id>/work` branches, and conflict-free pipelines.
+  Guidelines for subteam triads (Workers `gemini-helium-high` or alternatively
+  `mistral-5-flash` high via Vibe CLI — Vibe-only below 50% weekly quota,
+  plus Reviewer `gemini-4-neon-high` delegating scoped Q&A and code
+  execution to Vibe), `workspace: "share"` isolation, dedicated
+  `subteam/<id>/work-*` branches, and conflict-free pipelines.
 - **Communication & Review (`references/02-communication-and-review.md`)**:
   Structured board tags (`[READY]`, `[PASS]`, `[FIX]`, `[BLOCK]`, `[done]`),
   targeted doorbell notifications, Rich Hickey Simplicity Score Gate, and the
@@ -115,6 +134,18 @@ Automated Antigravity lifecycle hooks enforcing code limits:
   `write_file` or `edit_file`.
 - **`PreToolUse`**: Enforces code limits and gates `git commit` commands,
   preventing complected or golfed code from entering version control.
+
+### 7. `bb-web-ds-tools` Tooling, Skill & Agent
+Integrates `davidpham87/bb-web-ds-tools` via `.agents/environment.json`
+(`~/.local/share/bb-web-ds-tools`, minimal `bb.edn` omitting `quickblog`, and
+`~/.local/bin/dstools` wrapper preserving caller CWD with a zero-dep `data` fast
+path):
+- **Skill (`skills/bb-web-ds-tools/`)**: CLI quick start, pure `.clj`/`.cljc`
+  API, VFS, LLM tool registry references, source-verified caveats, and
+  `scripts/dstools_check.clj`.
+- **Agent (`agents/bb-web-ds-tools.md`)**: Reusable specialist subagent
+  profile for dataset reshaping, HoneySQL compilation, Malli schemas, and VFS
+  workflows.
 
 ## Validate and Install
 
