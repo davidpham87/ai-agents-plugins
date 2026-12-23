@@ -9,14 +9,20 @@ swarm collaboration.
 ```text
 .
 ├── plugin.json                 # Plugin manifest (required)
-├── bb.edn                      # Babashka deps (malli, test.check, spec.alpha)
+├── bb.edn                      # Babashka deps (malli, honeysql, test.check)
 ├── hooks.json                  # Antigravity lifecycle hooks configuration
 ├── hooks/
 │   ├── check_code_limits.py    # AST & LSP code limit enforcement hook
 │   └── test_check_code_limits_pbt.py # Hypothesis property-based tests
+├── agents/
+│   └── bb-web-ds-tools.md      # Specialist agent profile for dstools/VFS
 ├── rules/
 │   └── AGENTS.md               # Always-on directives & harness rules
 └── skills/
+    ├── bb-web-ds-tools/        # davidpham87/bb-web-ds-tools CLI & library
+    │   ├── SKILL.md            # Quick start, architecture, and caveats
+    │   ├── scripts/            # Babashka health-check script
+    │   └── references/         # Verified CLI, library API, VFS, & LLM tools
     ├── functional-coder/       # Rich Hickey & functional programming skill
     │   └── SKILL.md            # Pure functions, data, multimethods, PBT
     ├── async-swarm-teamwork/   # Asynchronous multi-agent swarm runbook
@@ -98,6 +104,18 @@ Automated Antigravity lifecycle hooks enforcing code limits:
   `write_file` or `edit_file`.
 - **`PreToolUse`**: Enforces code limits and gates `git commit` commands,
   preventing complected or golfed code from entering version control.
+
+### 6. `bb-web-ds-tools` Tooling, Skill & Agent
+Integrates `davidpham87/bb-web-ds-tools` via `.agents/environment.json`
+(`~/.local/share/bb-web-ds-tools`, minimal `bb.edn` omitting `quickblog`, and
+`~/.local/bin/dstools` wrapper preserving caller CWD with a zero-dep `data` fast
+path):
+- **Skill (`skills/bb-web-ds-tools/`)**: CLI quick start, pure `.clj`/`.cljc`
+  API, VFS, LLM tool registry references, source-verified caveats, and
+  `scripts/dstools_check.clj`.
+- **Agent (`agents/bb-web-ds-tools.md`)**: Reusable specialist subagent
+  profile for dataset reshaping, HoneySQL compilation, Malli schemas, and VFS
+  workflows.
 
 ## Validate and Install
 

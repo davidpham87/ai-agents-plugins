@@ -43,6 +43,10 @@ Follow functional programming paradigms inspired by Rich Hickey:
   use `:reload` when requiring namespaces.
 - Skill trigger: activate the `functional-coder` skill whenever designing,
   refactoring, or implementing functional code architectures.
+- Data & schema tooling: use `dstools` (`davidpham87/bb-web-ds-tools`) and
+  activate the `bb-web-ds-tools` skill (or `agents/bb-web-ds-tools.md` profile)
+  for CSV/JSON/EDN/YAML dataset conversion, HoneySQL compilation, Malli schema
+  inference/generation/validation, and immutable Workspace VFS operations.
 
 ## 2. Property-Based Testing (PBT) & Selective Execution
 
