@@ -15,16 +15,18 @@ form 3-agent System 1 (fast) + System 2 (slow) subteam triads:
   Native Antigravity subagent optimized for rapid generation, refactoring,
   and test writing. Authors focused increments and atomic Git commits.
 - **Worker 2 / Executioner — System 1 / Fast** (`mistral-5-flash` high):
-  Mistral Vibe CLI worker (`vibe -p --thinking high`) executing disjoint
-  bounded slices alongside `gemini-helium-high` for the `gemini-4-neon-high`
-  reviewer (when `vibe` is installed and `VIBE_SESSION` is unset).
+  Mistral Vibe CLI worker (`vibe -p --thinking high`) acting as an
+  alternative to `gemini-helium-high` (or parallel peer worker) for the
+  `gemini-4-neon-high` reviewer to reduce Gemini token usage when `vibe` is
+  installed and `VIBE_SESSION` is unset.
 - **Reviewer / Auditor — System 2 / Slow** (`gemini-4-neon-high`):
   Optimized for deep architectural reasoning, edge-case detection, and
   property verification. Audits committed SHAs from both workers without
   interrupting authoring.
 
-This triad pairs two complementary low-latency workers with deliberate
-scrutiny, preventing cognitive drift and costly synchronous bottlenecks.
+This triad pairs two interchangeable low-latency workers with deliberate
+scrutiny, reducing Gemini token burn while preventing cognitive drift and
+costly synchronous bottlenecks.
 
 ## 2. Git Share Topology (`workspace: "share"`)
 
@@ -45,7 +47,8 @@ store (`.git` database). This gives each agent:
 ## 3. Branching Strategy & Lifecycle
 
 Each subteam adopts a standardized branch convention:
-- `subteam/<id>/work`: Branch for single-worker runs (legacy/default).
+- `subteam/<id>/work`: Branch for single-worker runs (prefer/alternate to
+  `mistral-5-flash` high via Vibe CLI to reduce Gemini token usage).
 - `subteam/<id>/work-helium`: Worker 1 (`gemini-helium-high`) branch when
   both workers execute concurrently.
 - `subteam/<id>/work-vibe`: Worker 2 (`mistral-5-flash` high via Vibe CLI)
@@ -56,16 +59,19 @@ Each subteam adopts a standardized branch convention:
 1. Create and switch to the assigned worker branch (`subteam/<id>/work`,
    `work-helium`, or `work-vibe`) from the agreed baseline branch.
 2. Implement an incremental unit of functionality or test coverage inside
-   owned disjoint files. For Worker 2 (when `vibe` is installed and
-   `VIBE_SESSION` is unset), invoke Vibe CLI with `mistral-5-flash` high:
+   owned disjoint files. To reduce Gemini token usage, use Vibe CLI
+   (`mistral-5-flash` high) alternatively to `gemini-helium-high` for
+   bounded slices or single-worker runs (when `vibe` is installed and
+   `VIBE_SESSION` is unset):
    ```sh
    vibe -p "<task, exact owned files, acceptance check>" \
      --thinking high --max-turns 12 --time-limit 300 \
      --output text --auto-approve --trust
    ```
-   If `vibe` is unavailable, `VIBE_SESSION=1`, or it exits non-zero
-   (`1`/`2`/`3`), fall back to `gemini-helium-high` (direct execution) and
-   note the exit code instead of retry-looping.
+   Reserve `gemini-helium-high` for native Antigravity tools, parallel
+   overflow, or fallback. If `vibe` is unavailable, `VIBE_SESSION=1`, or
+   it exits non-zero (`1`/`2`/`3`), fall back to `gemini-helium-high`
+   (direct execution) and note the exit code instead of retry-looping.
 3. Inspect `git diff` and validate locally with selective tests and linters.
 4. Create an atomic Git commit:
    ```sh

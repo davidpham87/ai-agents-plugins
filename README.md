@@ -51,12 +51,13 @@ Always-on directives loaded for every agent session in the workspace:
   testing via `hypothesis` (Python) and `malli`/`test.check` (Clojure), with
   selective test runs during rapid inner-loop iteration.
 - **Asynchronous Swarms**: Outlines N dynamic subteam triads (`alpha`,
-  `beta`, `gamma`, `delta`, ... as needed when cleanly split; 2 Workers:
-  `gemini-helium-high` and `mistral-5-flash` high via Vibe CLI, plus 1
-  Reviewer: `gemini-4-neon-high`), controlled blast radius, non-breaking
-  evolution via accretion, consumer contract tests, non-blocking Git flows,
-  shared nREPL sessions, targeted message board etiquette, and the multi-family
-  Pro Ultimate Gate.
+  `beta`, `gamma`, `delta`, ... as needed when cleanly split; System 1
+  Workers: `gemini-helium-high` or alternatively `mistral-5-flash` high via
+  Vibe CLI to reduce Gemini token usage, plus 1 Reviewer:
+  `gemini-4-neon-high`), controlled blast radius, non-breaking evolution via
+  accretion, consumer contract tests, non-blocking Git flows, shared nREPL
+  sessions, targeted message board etiquette, and the multi-family Pro
+  Ultimate Gate.
 - **Simplicity Score Gate**: Evaluates code along 5 un-complected dimensions
   (state/time, data/logic, decoupling) to prevent complected braids.
 - **Readability & AST Code Limits**: Enforces <= 20 lines per function, <= 500
@@ -76,10 +77,10 @@ paradigms:
 ### 3. Async Swarm Teamwork Skill (`skills/async-swarm-teamwork/`)
 On-demand operational runbook and toolset for multi-agent swarms:
 - **Subteams & Git (`references/01-async-subteams-and-git.md`)**:
-  Guidelines for subteam triads (Workers `gemini-helium-high` and
-  `mistral-5-flash` high via Vibe CLI, plus Reviewer `gemini-4-neon-high`),
-  `workspace: "share"` isolation, dedicated `subteam/<id>/work-*` branches,
-  and conflict-free pipelines.
+  Guidelines for subteam triads (Workers `gemini-helium-high` or alternatively
+  `mistral-5-flash` high via Vibe CLI to cut Gemini token usage, plus
+  Reviewer `gemini-4-neon-high`), `workspace: "share"` isolation, dedicated
+  `subteam/<id>/work-*` branches, and conflict-free pipelines.
 - **Communication & Review (`references/02-communication-and-review.md`)**:
   Structured board tags (`[READY]`, `[PASS]`, `[FIX]`, `[BLOCK]`, `[done]`),
   targeted doorbell notifications, Rich Hickey Simplicity Score Gate, and the

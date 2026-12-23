@@ -92,10 +92,11 @@ When reviewing an increment at `<sha>`, the Auditor evaluates:
    without errors.
 8. **Scoped Vibe Checks (`mistral-5-flash` high)**: When `vibe` is available
    and `VIBE_SESSION` is unset, Reviewers may run a bounded read-only audit
-   with `vibe -p ... --enabled-tools read_file --thinking high --max-turns 6
-   --time-limit 120 --output text --trust` (never enabling `edit` or
-   `write_file`; inline `rg`/`git diff` output as needed). Treat Vibe output
-   as advisory evidence and verify findings against real diffs and tests.
+   (offloading Gemini token usage) with `vibe -p ... --enabled-tools read_file
+   --thinking high --max-turns 6 --time-limit 120 --output text --trust`
+   (never enabling `edit` or `write_file`; inline `rg`/`git diff` output as
+   needed). Treat Vibe output as advisory evidence and verify findings against
+   real diffs and tests.
 
 ## 4. The Ultimate Review Gate
 

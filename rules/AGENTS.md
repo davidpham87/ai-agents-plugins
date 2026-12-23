@@ -77,7 +77,13 @@ idle waiting:
   reporting to one slow System 2 Reviewer/Auditor (`gemini-4-neon-high`):
   - Worker 1 (`gemini-helium-high`): native Antigravity subagent executioner.
   - Worker 2 (`mistral-5-flash` high via Vibe CLI `vibe -p --thinking high`):
-    peer executioner when `vibe` is installed and `VIBE_SESSION` is unset.
+    peer executioner and alternative to `gemini-helium-high` to reduce Gemini
+    token usage when `vibe` is installed and `VIBE_SESSION` is unset.
+  - Gemini token-saving rule: alternate or substitute `mistral-5-flash` high
+    via Vibe CLI in place of `gemini-helium-high` for bounded System 1 slices
+    and single-worker runs whenever `vibe` is available, reserving
+    `gemini-helium-high` for native Antigravity tools, parallel overflow, or
+    fallback.
 - Dynamic Subteam Scaling: spawn as many subteam triads as the work requires
   (`alpha`, `beta`, `gamma`, `delta`, ... — not limited to two), provided
   the split is clean: disjoint file/module ownership per subteam and per
@@ -96,8 +102,10 @@ idle waiting:
   - Each subteam member operates in its own isolated working copy
     (`workspace: "share"`).
   - Dedicated branches: Reviewer audits and verifies on `subteam/<id>/review`.
-    Single-worker runs use `subteam/<id>/work`; parallel two-worker runs use
-    disjoint `subteam/<id>/work-helium` and `subteam/<id>/work-vibe`.
+    Single-worker runs use `subteam/<id>/work` (preferring/alternating to
+    `mistral-5-flash` high via Vibe CLI to reduce Gemini token usage);
+    parallel two-worker runs use disjoint `subteam/<id>/work-helium` and
+    `subteam/<id>/work-vibe`.
   - Non-blocking pipeline: Workers continuously commit increments to their
     work branches and notify Reviewer without pausing. Reviewer pulls and
     audits committed SHAs asynchronously.
@@ -123,8 +131,9 @@ idle waiting:
 - Mistral Vibe Worker & Scoped CLI Execution:
   - When `vibe` is installed and `VIBE_SESSION` is unset (never recurse
     inside Vibe), Mistral Vibe (`mistral-5-flash`, project `.vibe/config.toml`)
-    serves as the second System 1 worker for `gemini-4-neon-high` alongside
-    `gemini-helium-high`, and handles tightly scoped checks.
+    serves as an alternative to `gemini-helium-high` (and Worker 2 in parallel
+    triads) for `gemini-4-neon-high` to reduce Gemini token usage, and handles
+    tightly scoped checks.
   - Worker execution (disjoint owned files only): use `--thinking high
     --max-turns 12 --time-limit 300 --output text --auto-approve --trust`,
     naming exact files and acceptance tests; inspect `git diff` and run

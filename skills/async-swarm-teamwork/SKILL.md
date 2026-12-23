@@ -64,9 +64,9 @@ Batch spawns in waves if the active swarm approaches its live-worker limit.
   Native Antigravity subagent author. Generates implementations, property
   tests, and granular git commits.
 - **Worker 2 / Executioner — System 1 / Fast** (`mistral-5-flash` high):
-  Mistral Vibe CLI (`vibe -p --thinking high`) peer worker reporting to the
-  `gemini-4-neon-high` reviewer when `vibe` is installed and `VIBE_SESSION`
-  is unset.
+  Mistral Vibe CLI (`vibe -p --thinking high`) peer worker and alternative
+  to `gemini-helium-high` to reduce Gemini token usage when `vibe` is
+  installed and `VIBE_SESSION` is unset.
 - **Reviewer / Auditor — System 2 / Slow** (`gemini-4-neon-high`): Deep
   code and schema auditor. Inspects commits from both workers, tests
   properties, and enforces rules.
@@ -76,7 +76,8 @@ Batch spawns in waves if the active swarm approaches its live-worker limit.
   (`workspace: "share"`), preventing uncommitted collisions.
 - Clear branching conventions keep authoring and review decoupled:
   `subteam/<id>/review` for the Reviewer; `subteam/<id>/work` for
-  single-worker runs, or disjoint `subteam/<id>/work-helium` and
+  single-worker runs (alternating to `mistral-5-flash` high via Vibe CLI
+  to reduce Gemini token usage), or disjoint `subteam/<id>/work-helium` and
   `subteam/<id>/work-vibe` when both workers execute concurrently.
 - Subteams share a persistent nREPL port/session (`clj-nrepl-eval`) for pure
   form evaluation, schema checking, and REPL-driven development without
@@ -93,14 +94,18 @@ Batch spawns in waves if the active swarm approaches its live-worker limit.
 - The Reviewer audits each SHA asynchronously.
 
 ### 4. Mistral Vibe Worker & Scoped CLI Execution (`mistral-5-flash` high)
-- When `vibe` is installed and `VIBE_SESSION` is unset, Mistral Vibe serves
-  as Worker 2 alongside `gemini-helium-high` for `gemini-4-neon-high`:
+- When `vibe` is installed and `VIBE_SESSION` is unset, use Mistral Vibe as
+  an alternative to `gemini-helium-high` (and Worker 2 in parallel triads)
+  for `gemini-4-neon-high` to reduce Gemini token usage:
   - **Worker execution (disjoint owned files)**: `--thinking high
     --max-turns 12 --time-limit 300 --output text --auto-approve --trust`,
     then verify `git diff` and selective tests before committing.
   - **Checks (read-only)**: `--enabled-tools read_file --max-turns 6
     --time-limit 120 --output text --trust` (inline `rg`/`git diff` output;
     add `--thinking high` for subtle edge-case or invariant audits).
+- Alternate or prefer Vibe Flash for bounded System 1 slices and
+  single-worker streams; reserve `gemini-helium-high` for native Antigravity
+  tools, parallel overflow, or fallback.
 - Never recurse when `VIBE_SESSION=1`; fall back to `gemini-helium-high` (or
   direct execution) on missing `vibe` or exit `1`/`2`/`3`.
 
