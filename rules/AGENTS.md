@@ -72,35 +72,46 @@ testing to ensure robustness across generated inputs:
 
 Multi-agent coordination inside swarms must avoid synchronous lockstep and
 idle waiting:
-- Subteam Couple: each feature stream is owned by a paired subteam composed
-  of an Executioner (`gemini-4-hydrogen-medium`) and a Reviewer/Auditor
-  (`gemini-4-carbon-medium`).
+- Subteam Triad (replaces the 2-agent couple): each feature stream is owned
+  by a 3-agent subteam composed of two fast System 1 Workers/Executioners
+  reporting to one slow System 2 Reviewer/Auditor (`gemini-4-neon-high`):
+  - Worker 1 (`gemini-helium-high`): native Antigravity subagent executioner.
+  - Worker 2 (`mistral-5-flash` high via Vibe CLI `vibe -p --thinking high`):
+    peer executioner when `vibe` is installed and `VIBE_SESSION` is unset.
+- Dynamic Subteam Scaling: spawn as many subteam triads as the work requires
+  (`alpha`, `beta`, `gamma`, `delta`, ... — not limited to two), provided
+  the split is clean: disjoint file/module ownership per subteam and per
+  parallel worker, agreed read-only contracts before parallel edits, isolated
+  `workspace: "share"` branches, and wave batching if live-worker limits
+  apply.
 - Controlled Blast Radius:
-  - Executioners must strictly scope every commit and change to a minimal,
-    explicit blast radius.
+  - Workers/Executioners must strictly scope every commit and change to a
+    minimal, explicit blast radius.
   - Work must remain confined to disjoint files and modules owned by the
-    subteam; avoid silent cross-cutting modifications.
+    subteam (and disjoint per worker when running in parallel); avoid silent
+    cross-cutting modifications.
   - Prefer small atomic diffs over monolithic commits to simplify peer review
     and prevent regression cascades.
 - Conflict-Free Git Topology:
   - Each subteam member operates in its own isolated working copy
     (`workspace: "share"`).
-  - Dedicated branches: Executioner works on `subteam/<id>/work`; Reviewer
-    audits and verifies on `subteam/<id>/review`.
-  - Non-blocking pipeline: Executioner continuously commits increments to
-    `subteam/<id>/work` and notifies Reviewer without pausing. Reviewer
-    pulls and audits committed SHAs asynchronously.
+  - Dedicated branches: Reviewer audits and verifies on `subteam/<id>/review`.
+    Single-worker runs use `subteam/<id>/work`; parallel two-worker runs use
+    disjoint `subteam/<id>/work-helium` and `subteam/<id>/work-vibe`.
+  - Non-blocking pipeline: Workers continuously commit increments to their
+    work branches and notify Reviewer without pausing. Reviewer pulls and
+    audits committed SHAs asynchronously.
 - Shared nREPL Async Workflow:
-  - Each subteam couple shares an nREPL port/session for fast interactive
+  - Each subteam triad shares an nREPL port/session for fast interactive
     feedback.
-  - Reviewer and Executioner evaluate pure forms, specs, and properties
+  - Reviewer and Workers evaluate pure forms, specs, and properties
     concurrently over nREPL without blocking each other.
-  - Code mutations remain strictly version-controlled in git commits on
-    `subteam/<id>/work`.
+  - Code mutations remain strictly version-controlled in git commits on the
+    worker branch (`subteam/<id>/work`, `work-helium`, or `work-vibe`).
 - Targeted Message Board Etiquette:
   - Structured message tags:
-    - `[READY <sha>]` or `[READY <sha> nrepl:<port>]`: Executioner signals
-      a new commit and optional active nREPL port ready for audit.
+    - `[READY <sha>]` or `[READY <sha> nrepl:<port>]`: Worker signals a new
+      commit and optional active nREPL port ready for audit.
     - `[PASS <sha>]`: Reviewer confirms verification passes for that SHA.
     - `[FIX <sha>]`: Reviewer reports required fixes with file and line.
     - `[BLOCK <sha>]`: Reviewer signals critical blocking defect.
@@ -109,27 +120,30 @@ idle waiting:
     Never use `@all` for status updates or routine audits.
   - Compact referencing: cite board message sequence numbers (`#<seq>`)
     instead of quoting message histories.
-- Scoped Vibe CLI Delegation:
+- Mistral Vibe Worker & Scoped CLI Execution:
   - When `vibe` is installed and `VIBE_SESSION` is unset (never recurse
-    inside Vibe), swarm and teamwork subagents delegate tightly scoped checks
-    and bounded work to `vibe -p` (default model: `mistral-5-flash`, project
-    `.vibe/config.toml`).
+    inside Vibe), Mistral Vibe (`mistral-5-flash`, project `.vibe/config.toml`)
+    serves as the second System 1 worker for `gemini-4-neon-high` alongside
+    `gemini-helium-high`, and handles tightly scoped checks.
+  - Worker execution (disjoint owned files only): use `--thinking high
+    --max-turns 12 --time-limit 300 --output text --auto-approve --trust`,
+    naming exact files and acceptance tests; inspect `git diff` and run
+    selective tests before committing `[READY <sha>]` on
+    `subteam/<id>/work-vibe` (or `subteam/<id>/work`).
   - Scoped checks (read-only): use `--enabled-tools read_file --max-turns 6
     --time-limit 120 --output text --trust` (omit `edit`/`write_file`;
     inline `rg`/`git diff`/test output, or add `--enabled-tools bash` with
-    `--auto-approve` when bounded shell search is needed).
-  - Scoped work (disjoint owned files only): use `--max-turns 12
-    --time-limit 300 --output text --auto-approve --trust`, naming exact
-    files and acceptance tests; inspect `git diff` and run selective tests
-    before committing `[READY <sha>]`.
-  - On non-zero exit (`1`/`2`/`3`), fall back to direct subagent execution
-    and note the exit code instead of retry-looping.
+    `--auto-approve` when bounded shell search is needed; add `--thinking high`
+    for subtle edge-case or invariant audits).
+  - If `vibe` is unavailable, `VIBE_SESSION=1`, or `vibe -p` exits non-zero
+    (`1`/`2`/`3`), fall back to `gemini-helium-high` (or direct subagent
+    execution) and note the exit code instead of retry-looping.
 - Ultimate Review Gate:
   - Prior to merging to trunk or finishing high-stakes deliveries, final
     verification must run through a heterogeneous multi-model panel.
   - Swarm panel: employ Pro models from diverse model families (e.g.,
-    Gemini 4 Carbon, Claude Opus 5.5, and GPT-OSS 120B) to audit logic,
-    security, and architectural soundness from contrasting perspectives.
+    Gemini 4 Carbon (Medium), Claude Opus 5.5, and GPT-OSS 120B) to audit
+    logic, security, and architectural soundness from contrasting perspectives.
   - Simplicity scoring: panel members must compute and report the Simplicity
     Score (0-100, gate >= 80/100), blocking any code with unnecessary braids or
     hidden coupling.
