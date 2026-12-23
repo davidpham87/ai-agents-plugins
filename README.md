@@ -26,6 +26,9 @@ swarm collaboration.
     ├── problem-solving/        # Polya, practical tactics, biases & debugging
     │   ├── SKILL.md            # Integrated solving, debugging & audit flow
     │   └── references/         # Steps, heuristics, biases, practical, debug
+    ├── gemini-notebook/        # Gemini Notebook MCP & REST UploadSource CLI
+    │   ├── SKILL.md            # Setup, limits, and command reference
+    │   └── scripts/            # Babashka CLI, REST upload, and PBT tests
     └── example-skill/
         └── SKILL.md            # On-demand skill template
 ```
