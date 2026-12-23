@@ -16,7 +16,7 @@ high-throughput, asynchronous agent swarms in Antigravity (`agy`).
 
 Activate this skill whenever:
 - Designing or spinning up a multi-agent swarm with specialized roles.
-- Coordinating paired subteams (Executioner + Reviewer/Auditor).
+- Coordinating subteam triads (2 Workers + 1 Reviewer/Auditor).
 - Establishing conflict-free Git workflows across parallel workspaces.
 - Running non-blocking commit-and-audit verification loops.
 - Sharing interactive nREPL evaluation ports across subteam agents.
@@ -28,66 +28,79 @@ Activate this skill whenever:
 ## Architecture Overview
 
 ```text
-+-----------------------------------------------------------------+
-|                       Coordinator Swarm                         |
-+-----------------------------------------------------------------+
-       |                                           |
-       v                                           v
-+-------------------------------+   +-------------------------------+
-| Subteam Alpha                 |   | Subteam Beta                  |
-| - Executioner (Hydrogen)      |   | - Executioner (Hydrogen)      |
-|   branch: subteam/alpha/work  |   |   branch: subteam/beta/work   |
-|   commits [READY <sha>]       |   |   commits [READY <sha>]       |
-| - Reviewer (Carbon)           |   | - Reviewer (Carbon)           |
-|   branch: subteam/alpha/review|   |   branch: subteam/beta/review |
-|   audits [PASS|FIX <sha>]     |   |   audits [PASS|FIX <sha>]     |
-| - Shared subteam nREPL port   |   | - Shared subteam nREPL port   |
-|   evaluates pure forms async  |   |   evaluates pure forms async  |
-+-------------------------------+   +-------------------------------+
-       |                                           |
-       +--------------------+----------------------+
-                            v
-+-----------------------------------------------------------------+
-|                      Ultimate Review Gate                       |
-|   Multi-family Pro Panel: Gemini 4 Carbon, Claude Opus 5.5,     |
-|                       and GPT-OSS 120B                          |
-+-----------------------------------------------------------------+
++---------------------------------------------------------------------+
+|                          Coordinator Swarm                          |
++---------------------------------------------------------------------+
+        |                                         |
+        v                                         v
++---------------------------------+ +---------------------------------+
+| Subteam Alpha (Triad)           | | Subteam Beta (Triad)            |
+| - Worker 1 (Helium High, Sys 1) | | - Worker 1 (Helium High, Sys 1) |
+|   subteam/alpha/work-helium     | |   subteam/beta/work-helium      |
+| - Worker 2 (Vibe Flash-Hi, S1)  | | - Worker 2 (Vibe Flash-Hi, S1)  |
+|   mistral-5-flash --thinking hi | |   mistral-5-flash --thinking hi |
+|   subteam/alpha/work-vibe       | |   subteam/beta/work-vibe        |
+|   both commit [READY <sha>]     | |   both commit [READY <sha>]     |
+| - Reviewer (Neon High, Sys 2)   | | - Reviewer (Neon High, Sys 2)   |
+|   branch: subteam/alpha/review  | |   branch: subteam/beta/review   |
+|   audits [PASS|FIX <sha>]       | |   audits [PASS|FIX <sha>]       |
+| - Shared subteam nREPL port     | | - Shared subteam nREPL port     |
+|   evaluates pure forms async    | |   evaluates pure forms async    |
++---------------------------------+ +---------------------------------+
+        |                                         |
+        +--------------------+--------------------+
+                             v
++---------------------------------------------------------------------+
+|                        Ultimate Review Gate                         |
+|          Multi-family Pro Panel: Gemini 4 Carbon (Medium),          |
+|                  Claude Opus 5.5, and GPT-OSS 120B                  |
++---------------------------------------------------------------------+
 ```
 
-### 1. Paired Subteams (Executioner + Reviewer)
-- **Executioner** (`gemini-4-hydrogen-medium`): Rapid, iterative code author.
-  Generates implementations, property tests, and granular git commits.
-- **Reviewer / Auditor** (`gemini-4-carbon-medium`): Thorough code and
-  schema auditor. Inspects commits, tests properties, and enforces rules.
+### 1. Subteam Triads (2 Workers + 1 Reviewer)
+- **Worker 1 / Executioner — System 1 / Fast** (`gemini-helium-high`):
+  Native Antigravity subagent author. Generates implementations, property
+  tests, and granular git commits.
+- **Worker 2 / Executioner — System 1 / Fast** (`mistral-5-flash` high):
+  Mistral Vibe CLI (`vibe -p --thinking high`) peer worker reporting to the
+  `gemini-4-neon-high` reviewer when `vibe` is installed and `VIBE_SESSION`
+  is unset.
+- **Reviewer / Auditor — System 2 / Slow** (`gemini-4-neon-high`): Deep
+  code and schema auditor. Inspects commits from both workers, tests
+  properties, and enforces rules.
 
 ### 2. Isolated Git Topologies & Shared nREPL Workflows
 - Every subteam agent operates in a dedicated working copy
   (`workspace: "share"`), preventing uncommitted collisions.
 - Clear branching conventions keep authoring and review decoupled:
-  `subteam/<id>/work` and `subteam/<id>/review`.
+  `subteam/<id>/review` for the Reviewer; `subteam/<id>/work` for
+  single-worker runs, or disjoint `subteam/<id>/work-helium` and
+  `subteam/<id>/work-vibe` when both workers execute concurrently.
 - Subteams share a persistent nREPL port/session (`clj-nrepl-eval`) for pure
   form evaluation, schema checking, and REPL-driven development without
   blocking each other.
 
 ### 3. Non-Blocking Commit Pipeline & Selective Test Execution
-- The Executioner scopes each change to a minimal, explicit blast radius
-  (disjoint files, atomic diffs) and commits without blocking.
-- The Executioner immediately posts `@<reviewer> [READY <sha> nrepl:<port>]`.
+- Each Worker scopes changes to a minimal, explicit blast radius (disjoint
+  files per worker, atomic diffs) and commits without blocking.
+- Each Worker immediately posts `@<reviewer> [READY <sha> nrepl:<port>]`.
 - Changes evolve via accretion (provide more, require less) and enforce
   downstream compatibility via consumer/subscriber contract tests.
 - Selective test runs (targeted vars, namespaces, or changed test files) are
   enforced during fast iteration; full-suite execution is reserved for gates.
 - The Reviewer audits each SHA asynchronously.
 
-### 4. Scoped Vibe CLI Delegation (`mistral-5-flash`)
-- When `vibe` is installed and `VIBE_SESSION` is unset, subagents offload
-  tightly scoped work and read-only checks to `vibe -p`:
+### 4. Mistral Vibe Worker & Scoped CLI Execution (`mistral-5-flash` high)
+- When `vibe` is installed and `VIBE_SESSION` is unset, Mistral Vibe serves
+  as Worker 2 alongside `gemini-helium-high` for `gemini-4-neon-high`:
+  - **Worker execution (disjoint owned files)**: `--thinking high
+    --max-turns 12 --time-limit 300 --output text --auto-approve --trust`,
+    then verify `git diff` and selective tests before committing.
   - **Checks (read-only)**: `--enabled-tools read_file --max-turns 6
-    --time-limit 120 --output text --trust` (inline `rg`/`git diff` output).
-  - **Work (disjoint owned files)**: `--max-turns 12 --time-limit 300`
-    with `--output text --auto-approve --trust`, then verify `git diff` and
-    selective tests before committing.
-- Never recurse when `VIBE_SESSION=1`; fall back directly on exit `1`/`2`/`3`.
+    --time-limit 120 --output text --trust` (inline `rg`/`git diff` output;
+    add `--thinking high` for subtle edge-case or invariant audits).
+- Never recurse when `VIBE_SESSION=1`; fall back to `gemini-helium-high` (or
+  direct execution) on missing `vibe` or exit `1`/`2`/`3`.
 
 ### 5. Board Etiquette & Targeted Signaling
 - Direct `@mentions` only: wake only the intended recipient.
@@ -111,8 +124,9 @@ Activate this skill whenever:
 
 ## Operational Checklist
 
-1. [ ] Spawn subteam pairs with `workspace: "share"` and assigned roles.
-2. [ ] Check out isolated branches (`subteam/<id>/work`).
+1. [ ] Spawn subteam triads (Helium High + Vibe Flash-High + Neon High)
+       with `workspace: "share"` and disjoint file ownership.
+2. [ ] Check out isolated branches (`work-helium`, `work-vibe`, `review`).
 3. [ ] Initialize shared subteam nREPL session if developing Clojure code.
 4. [ ] Author code following Rich Hickey functional directives and PBT.
 5. [ ] Execute selective tests during rapid inner loop iteration.

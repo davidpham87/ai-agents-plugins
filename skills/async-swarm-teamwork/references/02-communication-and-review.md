@@ -28,21 +28,21 @@ and exhausts token budgets.
 
 All agent handoffs utilize standardized uppercase tags:
 
-- `[READY <sha>]` or `[READY <sha> nrepl:<port>]` (Executioner -> Reviewer):
+- `[READY <sha>]` or `[READY <sha> nrepl:<port>]` (Worker -> Reviewer):
   Payload: `<sha> [nrepl:<port>] <files>`. Increment committed and optional
   active nREPL port broadcast for rapid interactive audit.
-- `[PASS <sha>]` (Reviewer -> Executioner):
+- `[PASS <sha>]` (Reviewer -> Worker):
   Payload: `<sha> <summary>`. Commit verified and passed all checks.
-- `[FIX <sha>]` (Reviewer -> Executioner):
+- `[FIX <sha>]` (Reviewer -> Worker):
   Payload: `<sha> <details>`. Commit rejected; fixes required.
-- `[BLOCK <sha>]` (Reviewer -> Executioner):
+- `[BLOCK <sha>]` (Reviewer -> Worker):
   Payload: `<sha> <reason>`. Critical issue blocking progression.
 - `[done]` (Any -> Swarm/Coordinator):
   Payload: `<summary>`. Final task completion signal.
 
 ### Lifecycle of an Increment
 ```text
-Executioner                                Reviewer
+Worker (Helium High / Vibe Flash-High)      Reviewer (Neon High)
      |                                        |
      |--- [READY <sha> nrepl:<port>] -------->|  (Wakes & runs selective tests)
      |                                        |  (Evaluates forms over nREPL)
@@ -90,12 +90,12 @@ When reviewing an increment at `<sha>`, the Auditor evaluates:
    decoupling; flag complected code.
 7. **Plugin Integrity**: Running `agy plugin validate . --strict` must pass
    without errors.
-8. **Scoped Vibe Checks (`mistral-5-flash`)**: When `vibe` is available and
-   `VIBE_SESSION` is unset, Reviewers may run a bounded read-only audit with
-   `vibe -p ... --enabled-tools read_file --max-turns 6 --time-limit 120
-   --output text --trust` (never enabling `edit` or `write_file`; inline
-   `rg`/`git diff` output as needed). Treat Vibe output as advisory evidence
-   and verify findings against real diffs and tests.
+8. **Scoped Vibe Checks (`mistral-5-flash` high)**: When `vibe` is available
+   and `VIBE_SESSION` is unset, Reviewers may run a bounded read-only audit
+   with `vibe -p ... --enabled-tools read_file --thinking high --max-turns 6
+   --time-limit 120 --output text --trust` (never enabling `edit` or
+   `write_file`; inline `rg`/`git diff` output as needed). Treat Vibe output
+   as advisory evidence and verify findings against real diffs and tests.
 
 ## 4. The Ultimate Review Gate
 
@@ -135,8 +135,9 @@ patterns, or stylistic biases. The panel brings together:
   Independent algorithmic verification and adversarial invariant checks.
 
 ### Review Panel Execution Flow
-1. **Branch Consolidation**: All passing increments on `subteam/<id>/work` are
-   squashed or rebased to a candidate branch.
+1. **Branch Consolidation**: All passing increments on worker branches
+   (`subteam/<id>/work`, `work-helium`, `work-vibe`) are squashed or rebased
+   to a candidate branch.
 2. **Parallel Dispatch**: The swarm coordinator spawns panel auditors across
    each model family to independently review the complete diff.
 3. **Exhaustive Validation**: Run the complete, non-selective test suite and
