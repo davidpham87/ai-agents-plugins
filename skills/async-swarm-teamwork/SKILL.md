@@ -28,36 +28,38 @@ Activate this skill whenever:
 ## Architecture Overview
 
 ```text
-+---------------------------------------------------------------------+
-|                          Coordinator Swarm                          |
-+---------------------------------------------------------------------+
-        |                                         |
-        v                                         v
-+---------------------------------+ +---------------------------------+
-| Subteam Alpha (Triad)           | | Subteam Beta (Triad)            |
-| - Worker 1 (Helium High, Sys 1) | | - Worker 1 (Helium High, Sys 1) |
-|   subteam/alpha/work-helium     | |   subteam/beta/work-helium      |
-| - Worker 2 (Vibe Flash-Hi, S1)  | | - Worker 2 (Vibe Flash-Hi, S1)  |
-|   mistral-5-flash --thinking hi | |   mistral-5-flash --thinking hi |
-|   subteam/alpha/work-vibe       | |   subteam/beta/work-vibe        |
-|   both commit [READY <sha>]     | |   both commit [READY <sha>]     |
-| - Reviewer (Neon High, Sys 2)   | | - Reviewer (Neon High, Sys 2)   |
-|   branch: subteam/alpha/review  | |   branch: subteam/beta/review   |
-|   audits [PASS|FIX <sha>]       | |   audits [PASS|FIX <sha>]       |
-| - Shared subteam nREPL port     | | - Shared subteam nREPL port     |
-|   evaluates pure forms async    | |   evaluates pure forms async    |
-+---------------------------------+ +---------------------------------+
-        |                                         |
-        +--------------------+--------------------+
-                             v
-+---------------------------------------------------------------------+
-|                        Ultimate Review Gate                         |
-|          Multi-family Pro Panel: Gemini 4 Carbon (Medium),          |
-|                  Claude Opus 5.5, and GPT-OSS 120B                  |
-+---------------------------------------------------------------------+
++-------------------------------------------------------------------------+
+|                            Coordinator Swarm                            |
++-------------------------------------------------------------------------+
+    |                   |                   |                       |
+    v                   v                   v                       v
++---------------+ +---------------+ +---------------+     +---------------+
+| Subteam alpha | | Subteam beta  | | Subteam gamma | ... | Subteam <id>  |
+| (Triad)       | | (Triad)       | | (Triad)       |     | (Triad)       |
++---------------+ +---------------+ +---------------+     +---------------+
+    Each Subteam <id> (spawn as many as clean disjoint splits allow):
+    +-----------------------------------------------------------------+
+    | - Worker 1 (Helium High, Sys 1): subteam/<id>/work-helium       |
+    | - Worker 2 (Vibe Flash-Hi, S1):  subteam/<id>/work-vibe         |
+    |   (mistral-5-flash --thinking high; both post [READY <sha>])    |
+    | - Reviewer (Neon High, Sys 2):   subteam/<id>/review            |
+    |   (audits [PASS|FIX <sha>] async)                               |
+    | - Shared subteam nREPL port (pure-form evaluation async)        |
+    +-----------------------------------------------------------------+
+                                    |
+                                    v
++-------------------------------------------------------------------------+
+|                          Ultimate Review Gate                           |
+|           Multi-family Pro Panel: Gemini 4 Carbon (Medium),             |
+|                   Claude Opus 5.5, and GPT-OSS 120B                     |
++-------------------------------------------------------------------------+
 ```
 
-### 1. Subteam Triads (2 Workers + 1 Reviewer)
+### 1. Subteam Triads (2 Workers + 1 Reviewer; Scale to N Subteams)
+Spawn as many subteam triads as required (`alpha`, `beta`, `gamma`, `delta`,
+...) — not fixed to two — as long as each subteam owns strictly disjoint
+files/modules and cross-team interfaces are agreed read-only contracts first.
+Batch spawns in waves if the active swarm approaches its live-worker limit.
 - **Worker 1 / Executioner — System 1 / Fast** (`gemini-helium-high`):
   Native Antigravity subagent author. Generates implementations, property
   tests, and granular git commits.
@@ -124,14 +126,16 @@ Activate this skill whenever:
 
 ## Operational Checklist
 
-1. [ ] Spawn subteam triads (Helium High + Vibe Flash-High + Neon High)
-       with `workspace: "share"` and disjoint file ownership.
-2. [ ] Check out isolated branches (`work-helium`, `work-vibe`, `review`).
-3. [ ] Initialize shared subteam nREPL session if developing Clojure code.
-4. [ ] Author code following Rich Hickey functional directives and PBT.
-5. [ ] Execute selective tests during rapid inner loop iteration.
-6. [ ] Make granular commits and broadcast `[READY <sha>]` to reviewer.
-7. [ ] Triage reviewer feedback (`[FIX <sha>]`) and apply amendments.
-8. [ ] Audit Simplicity Score (state/time, data/logic, decoupling >= 80/100).
-9. [ ] Convene heterogeneous multi-model Pro panel for the Ultimate Review.
-10. [ ] Validate full test suites and plugin (`agy plugin validate . --strict`).
+1. [ ] Split work into N disjoint feature streams (`alpha`, `beta`, `gamma`,
+       `delta`, ...) with agreed read-only contracts before spawning.
+2. [ ] Spawn subteam triads (Helium High + Vibe Flash-High + Neon High)
+       with `workspace: "share"` (in waves if live-worker limits apply).
+3. [ ] Check out isolated branches (`work-helium`, `work-vibe`, `review`).
+4. [ ] Initialize shared subteam nREPL session if developing Clojure code.
+5. [ ] Author code following Rich Hickey functional directives and PBT.
+6. [ ] Execute selective tests during rapid inner loop iteration.
+7. [ ] Make granular commits and broadcast `[READY <sha>]` to reviewer.
+8. [ ] Triage reviewer feedback (`[FIX <sha>]`) and apply amendments.
+9. [ ] Audit Simplicity Score (state/time, data/logic, decoupling >= 80/100).
+10. [ ] Convene heterogeneous multi-model Pro panel for the Ultimate Review.
+11. [ ] Validate full test suites and plugin (`agy plugin validate . --strict`).

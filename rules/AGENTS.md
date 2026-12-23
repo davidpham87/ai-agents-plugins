@@ -74,6 +74,12 @@ idle waiting:
   - Worker 1 (`gemini-helium-high`): native Antigravity subagent executioner.
   - Worker 2 (`mistral-5-flash` high via Vibe CLI `vibe -p --thinking high`):
     peer executioner when `vibe` is installed and `VIBE_SESSION` is unset.
+- Dynamic Subteam Scaling: spawn as many subteam triads as the work requires
+  (`alpha`, `beta`, `gamma`, `delta`, ... — not limited to two), provided
+  the split is clean: disjoint file/module ownership per subteam and per
+  parallel worker, agreed read-only contracts before parallel edits, isolated
+  `workspace: "share"` branches, and wave batching if live-worker limits
+  apply.
 - Controlled Blast Radius:
   - Workers/Executioners must strictly scope every commit and change to a
     minimal, explicit blast radius.

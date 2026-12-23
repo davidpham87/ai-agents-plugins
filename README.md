@@ -41,7 +41,8 @@ Always-on directives loaded for every agent session in the workspace:
 - **Property-Based Testing & Selective Execution**: Mandates generative
   testing via `hypothesis` (Python) and `malli`/`test.check` (Clojure), with
   selective test runs during rapid inner-loop iteration.
-- **Asynchronous Swarms**: Outlines subteam triads (2 Workers:
+- **Asynchronous Swarms**: Outlines N dynamic subteam triads (`alpha`,
+  `beta`, `gamma`, `delta`, ... as needed when cleanly split; 2 Workers:
   `gemini-helium-high` and `mistral-5-flash` high via Vibe CLI, plus 1
   Reviewer: `gemini-4-neon-high`), controlled blast radius, non-breaking
   evolution via accretion, consumer contract tests, non-blocking Git flows,

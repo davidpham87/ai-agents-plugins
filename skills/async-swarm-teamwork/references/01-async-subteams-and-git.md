@@ -138,9 +138,16 @@ To guarantee zero merge conflicts and smooth multi-subteam parallelism:
     the subteam and assigned worker; never introduce silent cross-cutting
     edits.
   - Small, atomic diffs ensure reviewer comprehension and rapid turnaround.
+- **Dynamic Subteam Scaling**: Spin up as many subteam triads as the task
+  warrants (`alpha`, `beta`, `gamma`, `delta`, ... — not capped at two),
+  provided the partition is clean: disjoint file ownership per subteam and
+  per worker, shared contracts frozen before parallel edits, isolated
+  `workspace: "share"` worktrees, and wave batching if live-worker limits
+  apply.
 - **Strict File Ownership**: Subteams (and Worker 1 vs Worker 2 inside a
-  triad) must be assigned disjoint sets of files. For example, Subteam A owns
-  `rules/`, Subteam B owns `skills/foo/`, Subteam C owns `skills/bar/`.
+  triad) must be assigned disjoint sets of files. For example, `alpha` owns
+  `rules/`, `beta` owns `skills/foo/`, `gamma` owns `skills/bar/`, and
+  `delta` owns `tests/`.
 - **Read-Only Peer References**: If Subteam A needs functionality written by
   Subteam B, it imports or references the agreed contract without editing
   Subteam B's files.
